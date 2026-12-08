@@ -1,0 +1,58 @@
+1-1. AWS S3 버킷 만들기 & 테스트 파일 올리기 (화면 오른쪽 아래 창)
+
+먼저 문서 원본 파일이 저장될 클라우드 저장소(S3)를 준비합니다.
+1. AWS 콘솔 로그인 및 리전 확인
+	• AWS 콘솔에 로그인한 뒤, 화면 우측 상단 지역(리전)이 아시아 태평양(서울) ap-northeast-2로 되어 있는지 확인합니다.
+2. S3 버킷 생성
+	• 검색창에 S3를 입력해 들어간 뒤 [버킷 만들기] 버튼을 클릭합니다.
+	• 버킷 이름. 전 세계에서 겹치지 않는 영문 소문자·숫자·하이픈으로 입력합니다. (예: llm-practice-본인이름-2026)
+	• 나머지 설정은 기본값 그대로 두고 맨 아래 [버킷 만들기]를 누릅니다.
+3. 테스트용 텍스트 파일 업로드
+	• 방금 만든 버킷 이름을 클릭해 들어갑니다.
+	• 내 PC 메모장에서 설비 정기 점검 안내... 같은 짧은 문장을 적어 sample.txt (UTF-8 인코딩)로 저장한 뒤, 버킷 화면에 드래그해서 [업로드]합니다.
+	• 업로드된 파일의 객체 키(파일 경로/이름, 예: sample.txt)를 기억해 둡니다.
+4. 액세스 키(Access Key) 발급 (아직 없다면)
+	• 우측 상단 본인 계정 이름 클릭 → [보안 자격 증명] → 아래로 내려 [액세스 키 만들기]를 눌러 Access Key ID와 Secret Access Key 두 값을 메모장에 복사해 둡니다.
+
+1-2. Supabase 테이블 만들기 & 데이터 넣기 (화면 오른쪽 위 창)
+
+방금 S3에 올린 파일의 정보(ID, 파일 경로 등)를 관리할 데이터베이스를 준비합니다.
+1. Supabase 프로젝트 접속
+	• Supabase 대시보드에 로그인 후 프로젝트를 엽니다.
+2. documents 테이블 생성
+	• 왼쪽 메뉴에서 Table Editor(표 아이콘) → [+ New table]을 클릭합니다.
+	• Name. documents
+	• Columns(컬럼) 설정. 아래 항목들이 있는지 확인하고 추가합니다. (교안에 SQL 생성 쿼리가 있다면 왼쪽 SQL Editor에서 실행하셔도 됩니다.)
+		• id (uuid, Primary Key)
+		• name (text 또는 varchar - 문서 이름)
+		• s3_key (text 또는 varchar - 방금 S3에 올린 파일명 sample.txt)
+3. 테스트 행(Row) 1줄 추가
+	• documents 테이블 상단의 [+ Insert] → [Insert row]를 누릅니다.
+	• id: 00000000-0000-4000-8000-000000000001 (캡처 화면과 똑같이 테스트하려면 이 값을 그대로 복사해서 넣으세요!)
+	• s3_key: sample.txt (1-1에서 S3에 올린 실제 파일 이름과 정확히 일치해야 합니다.)
+	• [Save]를 눌러 저장합니다.
+4. API 접속 정보 확인
+	• 왼쪽 하단 톱니바퀴 Project Settings → API로 들어가 Project URL과 anon public (또는 service_role) API Key를 복사해 둡니다.
+
+1-3. VS Code에서 실습 폴더 및 .env 파일 설정하기 (화면 왼쪽 뒤 창)
+
+이제 내 컴퓨터의 코드와 방금 만든 S3·Supabase를 연결합니다.
+1. VS Code로 폴더 열기
+	• VS Code를 실행하고 Ctrl + K 누른 뒤 Ctrl + O를 눌러 C:\ex\llm 폴더를 엽니다.
+	• 폴더 안에 03_01_문서_불러오기_실습.js 파일이 있는지 확인합니다.
+2. .env 파일 작성
+	• C:\ex\llm 폴더 안에 .env 파일을 열고(없다면 새 파일로 생성), 코드에서 요구하는 변수 이름에 맞춰 1-1과 1-2에서 복사해 둔 키 값을 채워 넣고 저장(Ctrl + S)합니다.
+env
+PORT=3000
+
+# Supabase 설정
+SUPABASE_URL=복사한_Supabase_Project_URL
+SUPABASE_KEY=복사한_Supabase_API_Key
+
+# AWS S3 설정
+AWS_REGION=ap-northeast-2
+AWS_ACCESS_KEY_ID=복사한_AWS_Access_Key
+AWS_SECRET_ACCESS_KEY=복사한_AWS_Secret_Key
+S3_BUCKET_NAME=만든_S3_버킷_이름
+코드를 사용할 때는 주의가 필요합니다.
+(※ 주의: 03_01_문서_불러오기_실습.js 코드를 열어서 process.env.변수명 부분이 위 이름과 똑같은지 한 번 확인해 주세요!)
